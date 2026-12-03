@@ -1,0 +1,221 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+.card:hover {
+  box-shadow: var(--shadow);
+}
+.thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface-sub);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text);
+}
+.meta {
+  font-size: var(--fs-sub);
+  color: var(--text-sub);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+.date {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.code {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.likedSection {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line);
+}
+.likedSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.likedTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.sectionLink {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  transition:
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sectionLink:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+}
+.sectionLink:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.areaBadge {
+  flex: 0 0 auto;
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.likedMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-size: var(--fs-sub);
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.likedAuthor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+.card[data-removing='true'] {
+  pointer-events: none;
+  animation: likedCardExit 260ms var(--ease-out) forwards;
+  will-change: transform, opacity;
+}
+.emptyReveal {
+  animation: likedEmptyReveal 220ms var(--ease-out) both;
+}
+.unlikeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.unlikeRoomCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--surface-sub);
+  border: 1px solid var(--line);
+}
+.unlikeRoomLabel {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+.unlikeRoomTitle {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unlikeDesc {
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+  color: var(--text-sub);
+}
+@keyframes likedCardExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+}
+@keyframes likedEmptyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes likedFadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card[data-removing='true'] {
+    animation: none;
+    opacity: 0;
+  }
+  .emptyReveal {
+    animation: likedFadeOnly 150ms ease both;
+  }
+}

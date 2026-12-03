@@ -1,0 +1,246 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  height: var(--header-h);
+  padding: 0 var(--sp-6);
+  background: var(--surface-glass);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.logoLockup {
+  display: block;
+  width: auto;
+  height: 38px;
+  object-fit: contain;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-sub);
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--dur-float) var(--ease-float),
+    box-shadow var(--dur-float) var(--ease-float),
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.active {
+  color: var(--primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background: var(--grey-100);
+    color: var(--text);
+    transform: translateY(var(--btn-float-y));
+    box-shadow: var(--shadow-btn-hover);
+  }
+  .active:hover {
+    color: var(--primary);
+  }
+}
+.link:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+  transition-duration: var(--dur-press);
+}
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+  min-width: 0;
+}
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.syncDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.syncError {
+  color: var(--danger);
+}
+.syncError .syncDot {
+  background: var(--danger);
+}
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 180px;
+  height: 36px;
+  padding: 0 var(--sp-3) 0 var(--sp-1);
+  border-radius: 18px;
+  background: var(--grey-100);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--dur-float) var(--ease-float),
+    box-shadow var(--dur-float) var(--ease-float),
+    background-color var(--dur) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .user:hover {
+    background: var(--line);
+    transform: translateY(var(--btn-float-y));
+    box-shadow: var(--shadow-btn-hover);
+  }
+}
+.user:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+  transition-duration: var(--dur-press);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.userName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .header {
+    gap: var(--sp-3);
+    padding: 0 var(--sp-4);
+  }
+  .logoLockup {
+    height: 30px;
+  }
+  .syncText {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .logoLockup {
+    height: 26px;
+  }
+  .link {
+    padding: 0 var(--sp-2);
+  }
+  .userName {
+    display: none;
+  }
+  .user {
+    padding: 0 var(--sp-1);
+  }
+}
+
+/* Policybazaar 패턴: 순수 CSS Scroll-Driven 헤더 깊이감 + 2px 컴포지터 스크롤 진행 바 (높이 64px 불변) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 120px) {
+    .header {
+      animation: headerScrollDepth 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 120px;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--brand) 100%);
+      transform-origin: left center;
+      pointer-events: none;
+      animation: headerScrollProgress 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0% 100%;
+    }
+  }
+}
+
+@keyframes headerScrollDepth {
+  from {
+    background: var(--surface-glass);
+    box-shadow: 0 1px 0 transparent;
+    border-bottom-color: var(--line);
+  }
+  to {
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    box-shadow: 0 4px 18px rgba(16, 32, 64, 0.08);
+    border-bottom-color: var(--border);
+  }
+}
+
+@keyframes headerScrollProgress {
+  from {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    animation: none;
+    animation-timeline: auto;
+  }
+  .header::after {
+    display: none;
+    animation: none;
+    animation-timeline: auto;
+  }
+  .link,
+  .user {
+    transition-property: background-color, color;
+  }
+  .link:hover,
+  .link:active,
+  .user:hover,
+  .user:active {
+    transform: none;
+  }
+}

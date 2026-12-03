@@ -1,0 +1,210 @@
+/* 홈 공용 카드 캐러셀 (최근 작업한 방 · 인기 쇼룸) — Atelier 3D 에디토리얼 스크롤 트랙 */
+.carousel {
+  --carousel-gap: var(--sp-5);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  /* 카드 호버 부유(-4px) 및 확산 그림자가 상하로 잘리지 않도록 여유 공간 확보 */
+  padding-block: 16px 36px;
+  margin-block: -16px -36px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* 데스크톱 (> 1024px): 3장 정밀 노출 */
+.slide {
+  display: flex;
+  scroll-snap-align: start;
+  flex: 0 0 calc((100% - 2 * var(--carousel-gap)) / 3);
+  min-width: 0;
+  opacity: 1;
+  transform: none;
+}
+
+.slide > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 좌·우 트랙 사이드 화살표 버튼 — 트랙 수직 중앙 정렬, 카드 위 부유 */
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+/* HomeSection .frame(padding: var(--sp-7)) 여백을 활용해 카드 가장자리 걸쳐 배치 */
+.navPrev {
+  left: calc(-1 * var(--sp-4));
+}
+
+.navNext {
+  right: calc(-1 * var(--sp-4));
+}
+
+.navBtn:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.navBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.navIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* 태블릿 / 미디엄 (<= 1024px): 2장 정밀 노출 */
+@media (max-width: 1024px) {
+  .slide {
+    flex: 0 0 calc((100% - var(--carousel-gap)) / 2);
+  }
+}
+
+/* 모바일 (<= 640px): ~1.15장 노출 (다음 카드 14% 피크) 및 좌우 화살표 트랙 안쪽 인셋 */
+@media (max-width: 640px) {
+  .carousel {
+    --carousel-gap: var(--sp-4);
+  }
+
+  .slide {
+    flex: 0 0 86%;
+  }
+
+  .navBtn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .navPrev {
+    left: var(--sp-2);
+  }
+
+  .navNext {
+    right: var(--sp-2);
+  }
+}
+
+/* 스크롤 리빌 코레오그래피 — Support(.slide 비균등 스태거, 복제 슬롯 제외) + .navBtn 페이드만 */
+.carousel[data-reveal='hidden'] .slide:not([data-carousel-clone='true']) {
+  opacity: 0;
+}
+
+.carousel[data-reveal='revealed'] .slide:not([data-carousel-clone='true']) {
+  animation: slideReveal var(--dur-reveal-card, 360ms) var(--ease-out) var(--reveal-delay, 0ms)
+    backwards;
+}
+
+.carousel[data-reveal='hidden'] .navBtn {
+  opacity: 0;
+}
+
+.carousel[data-reveal='revealed'] .navBtn {
+  animation: navBtnReveal 240ms var(--ease-out) 180ms backwards;
+}
+
+@keyframes slideReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes navBtnReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 카드 플라이인: IntersectionObserver 상태(data-fly-in) 기반 순수 수직 스태거 부유 transition (CSS view-timeline 미사용) */
+@media (prefers-reduced-motion: no-preference) {
+  .carousel[data-fly-in='pending'] .slide:not([data-carousel-clone='true']) {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition: none;
+  }
+
+  .carousel[data-fly-in='entered'] .slide:not([data-carousel-clone='true']) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 440ms var(--ease-float, cubic-bezier(0.22, 1, 0.36, 1)) var(--fly-in-delay, 0ms),
+      transform 520ms var(--ease-float, cubic-bezier(0.22, 1, 0.36, 1)) var(--fly-in-delay, 0ms);
+  }
+
+  .carousel[data-fly-in='pending'] .slide[data-carousel-clone='true'],
+  .carousel[data-fly-in='entered'] .slide[data-carousel-clone='true'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .carousel[data-fly-in='pending'] .slide:not([data-carousel-clone='true']),
+  .carousel[data-fly-in='entered'] .slide:not([data-carousel-clone='true']),
+  .carousel[data-reveal='hidden'] .slide:not([data-carousel-clone='true']),
+  .carousel[data-reveal='revealed'] .slide:not([data-carousel-clone='true']) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .carousel[data-reveal='hidden'] .navBtn,
+  .carousel[data-reveal='revealed'] .navBtn {
+    opacity: 1;
+    animation: none;
+  }
+
+  .navBtn,
+  .navBtn:hover,
+  .navBtn:active {
+    transition: none;
+    transform: translateY(-50%);
+  }
+}
