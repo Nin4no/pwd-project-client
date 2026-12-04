@@ -28,13 +28,7 @@ export const useSessionStore: BoundSessionStore = Object.assign(
 
 export type {
   AuthNotice,
-  MfaAal,
-  MfaChallengeState,
-  MfaEnrollmentDraft,
-  MfaFactorSummary,
-  MfaState,
   SessionActions,
   SessionState,
   SessionStore,
-  SupabaseMfaLike,
 } from './createSessionStore';
